@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#14181f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Trainingstagebuch</title>
+<style>
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --surface2:#eef0f3; --line:#dfe2e7;
+  --text:#14181f; --muted:#5d6573; --accent:#d9601a; --accent-ink:#fff;
+  --ok:#1f8a4c; --danger:#c0352b; --grid:#e6e8ec;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1116; --surface:#181c24; --surface2:#222834; --line:#2c3340;
+    --text:#eef1f5; --muted:#9aa3b2; --accent:#ff8a3d; --accent-ink:#14181f;
+    --ok:#3ccf7e; --danger:#ff6b5e; --grid:#262c37;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
+header h1{margin:0;font-size:28px;letter-spacing:-.02em}
+header .sub{color:var(--muted);font-size:14px;margin-top:2px}
+main{padding:4px 16px calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;
+  background:var(--surface);border-top:1px solid var(--line);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 4px;font-size:18px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:600;
+  background:var(--surface2);color:var(--text);min-height:44px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:none;color:var(--danger)}
+.btn.ghost{background:none;color:var(--accent);padding:10px 8px}
+.btn.block{width:100%}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.big{display:block;width:100%;text-align:left;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.big .t{font-size:20px;font-weight:700}
+.big.next{border:2px solid var(--accent)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;
+  background:var(--surface2);color:var(--muted)}
+.tag.acc{background:var(--accent);color:var(--accent-ink)}
+input,select{font:inherit;font-size:16px;color:var(--text);background:var(--surface2);
+  border:1px solid transparent;border-radius:10px;padding:10px 10px;width:100%;min-height:44px}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.settings{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}
+.settings label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+.sets{width:100%;border-collapse:separate;border-spacing:0 6px}
+.sets th{font-size:12px;color:var(--muted);font-weight:500;text-align:left;padding:0 4px}
+.sets td{padding:0 3px}
+.sets td.n{width:28px;color:var(--muted);text-align:center;font-weight:600}
+.sets input{text-align:center;padding:8px 4px}
+.chk{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:none;
+  color:var(--muted);font-size:20px;font-weight:700}
+.chk.on{background:var(--ok);border-color:var(--ok);color:#fff}
+tr.done input{background:transparent;border-color:var(--line)}
+.x{background:none;border:0;color:var(--muted);font-size:20px;width:32px;height:44px}
+.card.complete{border-color:var(--ok)}
+.last{font-size:13px;color:var(--muted)}
+.warn{background:var(--surface2);border-left:4px solid var(--accent);padding:10px 12px;
+  border-radius:10px;font-size:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+.stat .v{font-size:24px;font-weight:700} .stat .l{font-size:12px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .h{font-size:12px;color:var(--muted);padding:4px 0}
+.cal .d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;
+  font-size:15px;border:0;background:none;color:var(--text);padding:0}
+.cal .d.o{color:transparent}
+.cal .d.today{box-shadow:inset 0 0 0 2px var(--line)}
+.cal .d.w{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.cal .d.w.b{background:var(--text);color:var(--bg)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.seg{display:flex;background:var(--surface2);border-radius:10px;padding:3px;margin:10px 0}
+.seg button{flex:1;border:0;background:none;color:var(--muted);border-radius:8px;padding:8px 4px;font-size:14px}
+.seg button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.chartbox{position:relative}
+.chartbox svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:13px;
+  padding:6px 8px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+table.list{width:100%;border-collapse:collapse;font-size:14px}
+table.list td,table.list th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.list th{color:var(--muted);font-weight:500;font-size:12px}
+.exrow{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.exrow:last-child{border-bottom:0}
+.exrow .name{flex:1;min-width:0}
+.ib{width:40px;height:40px;border-radius:10px;border:0;background:var(--surface2);color:var(--text);font-size:16px}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.chip{font-size:12px;background:var(--surface2);color:var(--muted);padding:2px 8px;border-radius:99px}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+details summary{list-style:none;cursor:pointer}
+details summary::-webkit-details-marker{display:none}
+.hist-ex{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:22px 0 8px}
+</style>
+</head>
+<body>
+<header><h1 id="title">Training</h1><div class="sub" id="subtitle"></div></header>
+<main id="main"></main>
+<nav id="nav">
+  <button data-tab="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</button>
+  <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Verlauf</button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg>Fortschritt</button>
+  <button data-tab="exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Übungen</button>
+</nav>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+/* ============ Daten ============ */
+const KEY = 'trainingstagebuch.v1';
+const $main = document.getElementById('main');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? null : n; };
+const fmt = n => n == null || n === '' ? '' : String(Math.round(n * 100) / 100).replace('.', ',');
+const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const fmtDate = (s, long) => { const d = parseISO(s);
+  return (long ? WD[d.getDay()] + ', ' : '') + String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + (long ? d.getFullYear() : String(d.getFullYear()).slice(2)); };
+
+function blank() {
+  return { version: 1, plans: [{ id: 'A', name: 'Training A' }, { id: 'B', name: 'Training B' }],
+           exercises: [], workouts: [], current: null, lastBackup: null };
+}
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.exercises)) return d; } catch (e) {}
+  return blank();
+}
+let db = load();
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+const planName = id => (db.plans.find(p => p.id === id) || {}).name || id;
+const exById = id => db.exercises.find(e => e.id === id);
+const activeEx = plan => db.exercises.filter(e => !e.archived && e.plan === plan).sort((a, b) => a.order - b.order);
+const sortedWorkouts = () => [...db.workouts].sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+
+function lastEntry(exId, excludeId) {
+  for (const w of sortedWorkouts()) {
+    if (w.id === excludeId) continue;
+    const e = w.entries.find(e => e.exId === exId);
+    if (e) return { w, e };
+  }
+  return null;
+}
+const setsText = sets => sets.map(s => (s.w ? fmt(s.w) + ' kg × ' : '') + s.r).join(' · ');
+const settingsText = st => Object.entries(st || {}).filter(([, v]) => v !== '' && v != null).map(([k, v]) => k + ' ' + v).join(' · ');
+
+/* ============ Zustand ============ */
+const ui = { tab: 'train', calY: new Date().getFullYear(), calM: new Date().getMonth(),
+             openW: null, progEx: null, metric: 'max', editEx: null, addPlan: null };
+
+function setTab(t) { ui.tab = t; render(); window.scrollTo(0, 0); }
+document.getElementById('nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab);
+});
+
+function render() {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
+  ({ train: renderTrain, history: renderHistory, progress: renderProgress, exercises: renderExercises })[ui.tab]();
+}
+function head(t, s) { document.getElementById('title').textContent = t; document.getElementById('subtitle').textContent = s || ''; }
+
+/* ============ Training ============ */
+function newEntry(ex) {
+  const last = lastEntry(ex.id);
+  const settings = {};
+  ex.fields.forEach(f => settings[f] = last && last.e.settings[f] != null ? last.e.settings[f] : '');
+  const sets = last ? last.e.sets.map(s => ({ w: fmt(s.w), r: String(s.r), done: false }))
+                    : [1, 2, 3].map(() => ({ w: '', r: '', done: false }));
+  return { exId: ex.id, name: ex.name, settings, sets };
+}
+function startWorkout(plan) {
+  db.current = { id: uid(), date: todayISO(), plan, entries: activeEx(plan).map(newEntry) };
+  save(); render(); window.scrollTo(0, 0);
+}
+
+function renderTrain() {
+  if (db.current) return renderWorkout();
+  head('Training', new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const ws = sortedWorkouts();
+  const last = ws[0];
+  const next = last ? (last.plan === 'A' ? 'B' : 'A') : 'A';
+  let h = '';
+  if (ws.length && (!db.lastBackup || Date.now() - db.lastBackup > 30 * 864e5))
+    h += `<div class="warn">Deine Daten liegen nur auf diesem iPhone. <b>Mach ein Backup</b> unter „Übungen“ → Datensicherung.</div>`;
+  if (!db.exercises.some(e => !e.archived)) {
+    h += `<div class="empty"><p><b>Noch keine Übungen angelegt.</b></p><p>Lege zuerst deine Übungen für Training A und B an.</p>
+          <button class="btn primary" onclick="setTab('exercises')">Übungen anlegen</button></div>`;
+    $main.innerHTML = h; return;
+  }
+  db.plans.forEach(p => {
+    const ex = activeEx(p.id);
+    const lastP = ws.find(w => w.plan === p.id);
+    h += `<button class="big ${p.id === next ? 'next' : ''}" onclick="startWorkout('${p.id}')">
+      <div class="row between"><span class="t">${esc(p.name)} starten</span>${p.id === next ? '<span class="tag acc">Als Nächstes</span>' : ''}</div>
+      <div class="muted small" style="margin-top:4px">${ex.length} Übungen${lastP ? ' · zuletzt ' + fmtDate(lastP.date, true) : ''}</div>
+      <div class="small" style="margin-top:6px">${ex.map(e => esc(e.name)).join(', ') || '<span class="muted">Keine Übungen zugeordnet</span>'}</div>
+    </button>`;
+  });
+  if (last) h += `<p class="muted small">Letztes Training: ${esc(planName(last.plan))} am ${fmtDate(last.date, true)}</p>`;
+  $main.innerHTML = h;
+}
+
+function renderWorkout() {
+  const c = db.current;
+  head(planName(c.plan), c.editOf ? 'Training bearbeiten' : 'Läuft – wird automatisch gespeichert');
+  let h = `<div class="card"><label class="f" style="margin-top:0">Datum</label>
+    <input type="date" value="${c.date}" data-wdate></div>`;
+  c.entries.forEach((en, i) => {
+    const ex = exById(en.exId);
+    const last = lastEntry(en.exId, c.editOf);
+    const complete = en.sets.length && en.sets.every(s => s.done);
+    h += `<div class="card ${complete ? 'complete' : ''}">
+      <div class="row between"><h3>${esc(ex ? ex.name : en.name)}</h3>
+        <button class="x" title="Übung entfernen" onclick="removeEntry(${i})">✕</button></div>
+      <div class="last">${last ? 'Letztes Mal (' + fmtDate(last.w.date) + '): ' + esc(setsText(last.e.sets)) : 'Erstes Mal – viel Erfolg!'}</div>`;
+    const fields = Object.keys(en.settings);
+    if (fields.length) {
+      h += `<div class="settings">` + fields.map(f =>
+        `<div><label>${esc(f)}</label><input inputmode="decimal" value="${esc(en.settings[f])}" data-e="${i}" data-f="${esc(f)}"></div>`).join('') + `</div>`;
+    }
+    h += `<table class="sets"><tr><th></th><th>Gewicht (kg)</th><th>Wdh.</th><th></th><th></th></tr>`;
+    en.sets.forEach((s, j) => {
+      h += `<tr class="${s.done ? 'done' : ''}"><td class="n">${j + 1}</td>
+        <td><input inputmode="decimal" value="${esc(s.w)}" data-e="${i}" data-s="${j}" data-k="w" placeholder="–"></td>
+        <td><input inputmode="numeric" value="${esc(s.r)}" data-e="${i}" data-s="${j}" data-k="r" placeholder="–"></td>
+        <td style="width:50px"><button class="chk ${s.done ? 'on' : ''}" onclick="toggleSet(${i},${j})" aria-label="Satz erledigt">✓</button></td>
+        <td style="width:32px"><button class="x" onclick="removeSet(${i},${j})" aria-label="Satz löschen">−</button></td></tr>`;
+    });
+    h += `</table><button class="btn ghost" onclick="addSet(${i})">+ Satz</button></div>`;
+  });
+  const others = db.exercises.filter(e => !e.archived && !c.entries.some(en => en.exId === e.id));
+  if (others.length) {
+    h += `<div class="card"><label class="f" style="margin-top:0">Weitere Übung hinzufügen</label>
+      <select onchange="addEntry(this.value)"><option value="">Übung wählen …</option>` +
+      others.map(e => `<option value="${e.id}">${esc(e.name)} (${esc(planName(e.plan))})</option>`).join('') + `</select></div>`;
+  }
+  h += `<button class="btn primary block" onclick="finishWorkout()">Training speichern</button>
+    <button class="btn danger block" style="margin-top:8px" onclick="discardWorkout()">${c.editOf ? 'Änderungen verwerfen' : 'Training verwerfen'}</button>`;
+  $main.innerHTML = h;
+}
+
+$main.addEventListener('input', e => {
+  const t = e.target, c = db.current;
+  if (t.dataset.wdate !== undefined && c) { c.date = t.value || todayISO(); save(); return; }
+  if (!c || t.dataset.e === undefined) return;
+  const en = c.entries[+t.dataset.e];
+  if (t.dataset.f !== undefined) en.settings[t.dataset.f] = t.value.trim();
+  else if (t.dataset.k) en.sets[+t.dataset.s][t.dataset.k] = t.value.trim();
+  save();
+});
+function toggleSet(i, j) {
+  const s = db.current.entries[i].sets[j];
+  if (!s.done && !num(s.r)) { alert('Bitte erst die Wiederholungen eintragen.'); return; }
+  s.done = !s.done; save(); render();
+}
+function addSet(i) {
+  const sets = db.current.entries[i].sets, l = sets[sets.length - 1];
+  sets.push({ w: l ? l.w : '', r: l ? l.r : '', done: false }); save(); render();
+}
+function removeSet(i, j) { db.current.entries[i].sets.splice(j, 1); save(); render(); }
+function removeEntry(i) {
+  if (!confirm('Übung aus diesem Training entfernen?')) return;
+  db.current.entries.splice(i, 1); save(); render();
+}
+function addEntry(id) { if (!id) return; db.current.entries.push(newEntry(exById(id))); save(); render(); }
+function discardWorkout() {
+  if (!confirm(db.current.editOf ? 'Änderungen verwerfen?' : 'Training wirklich verwerfen? Eingaben gehen verloren.')) return;
+  db.current = null; save(); render();
+}
+function finishWorkout() {
+  const c = db.current;
+  const open = c.entries.reduce((n, en) => n + en.sets.filter(s => !s.done && num(s.r)).length, 0);
+  if (open && !confirm(`${open} Satz/Sätze sind nicht abgehakt und werden nicht gespeichert. Fortfahren?`)) return;
+  const entries = c.entries.map(en => {
+    const st = {}; Object.entries(en.settings).forEach(([k, v]) => { if (v !== '') st[k] = v; });
+    return { exId: en.exId, name: (exById(en.exId) || {}).name || en.name, settings: st,
+             sets: en.sets.filter(s => s.done && num(s.r)).map(s => ({ w: num(s.w) || 0, r: num(s.r) })) };
+  }).filter(en => en.sets.length);
+  if (!entries.length) { alert('Es ist noch kein Satz abgehakt (✓).'); return; }
+  const w = { id: c.editOf || c.id, date: c.date, plan: c.plan, entries, ts: Date.now() };
+  db.workouts = db.workouts.filter(x => x.id !== w.id);
+  db.workouts.push(w);
+  db.current = null; save();
+  ui.tab = 'history'; ui.openW = w.id; const d = parseISO(w.date); ui.calY = d.getFullYear(); ui.calM = d.getMonth();
+  render(); window.scrollTo(0, 0);
+}
+
+/* ============ Verlauf ============ */
+function renderHistory() {
+  head('Verlauf', db.workouts.length + ' Trainings insgesamt');
+  const ws = sortedWorkouts(), now = new Date();
+  const ym = (y, m) => y + '-' + String(m + 1).padStart(2, '0');
+  const thisM = ws.filter(w => w.date.startsWith(ym(now.getFullYear(), now.getMonth()))).length;
+  const thisY = ws.filter(w => w.date.startsWith(String(now.getFullYear()))).length;
+  const cut = new Date(now - 56 * 864e5);
+  const avg = ws.filter(w => parseISO(w.date) >= cut).length / 8;
+  let h = `<div class="stats">
+    <div class="stat"><div class="v">${thisM}</div><div class="l">diesen Monat</div></div>
+    <div class="stat"><div class="v">${thisY}</div><div class="l">dieses Jahr</div></div>
+    <div class="stat"><div class="v">${fmt(Math.round(avg * 10) / 10)}</div><div class="l">pro Woche (8 Wo.)</div></div></div>`;
+
+  const y = ui.calY, m = ui.calM, key = ym(y, m);
+  const byDay = {}; ws.filter(w => w.date.startsWith(key)).forEach(w => (byDay[+w.date.slice(8)] ||= []).push(w));
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  const isNow = y === now.getFullYear() && m === now.getMonth();
+  h += `<div class="card"><div class="row between" style="margin-bottom:8px">
+    <button class="ib" onclick="calMove(-1)" aria-label="Vormonat">‹</button>
+    <b>${MONTHS[m]} ${y}</b>
+    <button class="ib" onclick="calMove(1)" aria-label="Nächster Monat">›</button></div><div class="cal">` +
+    ['Mo','Di','Mi','Do','Fr','Sa','So'].map(d => `<div class="h">${d}</div>`).join('');
+  for (let i = 0; i < first; i++) h += `<div class="d o">.</div>`;
+  for (let d = 1; d <= days; d++) {
+    const w = byDay[d];
+    const cls = 'd' + (w ? ' w' + (w[0].plan === 'B' ? ' b' : '') : '') + (isNow && d === now.getDate() ? ' today' : '');
+    h += w ? `<button class="${cls}" onclick="openW('${w[0].id}')" aria-label="${d}. ${esc(planName(w[0].plan))}">${d}</button>`
+           : `<div class="${cls}">${d}</div>`;
+  }
+  h += `</div><div class="legend">` + db.plans.map(p =>
+    `<span><span class="dot" style="background:${p.id === 'B' ? 'var(--text)' : 'var(--accent)'}"></span>${esc(p.name)}</span>`).join('') + `</div></div>`;
+
+  const list = ws.filter(w => w.date.startsWith(key));
+  h += `<h2>Trainings im ${MONTHS[m]}</h2>`;
+  if (!list.length) h += `<div class="empty">Keine Trainings in diesem Monat.</div>`;
+  list.forEach(w => {
+    const nSets = w.entries.reduce((n, e) => n + e.sets.length, 0);
+    h += `<details class="card" id="w-${w.id}" ${ui.openW === w.id ? 'open' : ''}>
+      <summary><div class="row between"><div><b>${fmtDate(w.date, true)}</b>
+        <div class="muted small">${w.entries.length} ${w.entries.length === 1 ? "Übung" : "Übungen"} · ${nSets} ${nSets === 1 ? "Satz" : "Sätze"}</div></div>
+        <span class="tag ${w.plan === 'A' ? 'acc' : ''}">${esc(planName(w.plan))}</span></div></summary>` +
+      w.entries.map(e => {
+        const ex = exById(e.exId), st = settingsText(e.settings);
+        return `<div class="hist-ex"><b>${esc(ex ? ex.name : e.name)}</b><br>${esc(setsText(e.sets))}${st ? `<br><span class="muted">${esc(st)}</span>` : ''}</div>`;
+      }).join('') +
+      `<div class="row" style="margin-top:8px"><button class="btn sm" onclick="editW('${w.id}')">Bearbeiten</button>
+        <button class="btn sm danger" onclick="delW('${w.id}')">Löschen</button></div></details>`;
+  });
+  $main.innerHTML = h;
+  if (ui.openW) { const el = document.getElementById('w-' + ui.openW); if (el) el.scrollIntoView({ block: 'center' }); ui.openW = null; }
+}
+function calMove(d) { ui.calM += d; if (ui.calM < 0) { ui.calM = 11; ui.calY--; } if (ui.calM > 11) { ui.calM = 0; ui.calY++; } render(); }
+function openW(id) { ui.openW = id; render(); }
+function delW(id) { if (!confirm('Training endgültig löschen?')) return; db.workouts = db.workouts.filter(w => w.id !== id); save(); render(); }
+function editW(id) {
+  if (db.current && !confirm('Es läuft gerade ein Training. Das wird dabei verworfen. Fortfahren?')) return;
+  const w = db.workouts.find(x => x.id === id);
+  db.current = { id: uid(), editOf: w.id, date: w.date, plan: w.plan,
+    entries: w.entries.map(e => {
+      const ex = exById(e.exId), settings = {};
+      (ex ? ex.fields : Object.keys(e.settings)).forEach(f => settings[f] = e.settings[f] ?? '');
+      return { exId: e.exId, name: e.name, settings, sets: e.sets.map(s => ({ w: fmt(s.w), r: String(s.r), done: true })) };
+    }) };
+  save(); setTab('train');
+}
+
+/* ============ Fortschritt ============ */
+const METRICS = {
+  max: { label: 'Max. Gewicht', unit: 'kg', f: e => Math.max(...e.sets.map(s => s.w)) },
+  vol: { label: 'Volumen', unit: 'kg', f: e => e.sets.reduce((n, s) => n + s.w * s.r, 0) },
+  reps: { label: 'Wiederholungen', unit: 'Wdh.', f: e => e.sets.reduce((n, s) => n + s.r, 0) },
+};
+function renderProgress() {
+  head('Fortschritt', 'Entwicklung pro Übung');
+  const withData = db.exercises.filter(ex => db.workouts.some(w => w.entries.some(e => e.exId === ex.id)));
+  if (!withData.length) { $main.innerHTML = `<div class="empty">Sobald du ein Training gespeichert hast, siehst du hier deine Entwicklung.</div>`; return; }
+  if (!ui.progEx || !withData.some(e => e.id === ui.progEx)) ui.progEx = withData.find(e => !e.archived)?.id || withData[0].id;
+  const ex = exById(ui.progEx), M = METRICS[ui.metric];
+  const pts = [...db.workouts].sort((a, b) => a.date.localeCompare(b.date))
+    .map(w => ({ w, e: w.entries.find(e => e.exId === ex.id) })).filter(p => p.e)
+    .map(p => ({ date: p.w.date, v: M.f(p.e), e: p.e }));
+  let h = `<select onchange="ui.progEx=this.value;render()">` +
+    db.plans.map(p => {
+      const opts = withData.filter(e => e.plan === p.id && !e.archived);
+      return opts.length ? `<optgroup label="${esc(p.name)}">` + opts.map(e => `<option value="${e.id}" ${e.id === ex.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('') + `</optgroup>` : '';
+    }).join('') +
+    (withData.some(e => e.archived) ? `<optgroup label="Archiviert">` + withData.filter(e => e.archived).map(e => `<option value="${e.id}" ${e.id === ex.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('') + `</optgroup>` : '') +
+    `</select><div class="seg">` + Object.entries(METRICS).map(([k, m]) =>
+      `<button class="${k === ui.metric ? 'on' : ''}" onclick="ui.metric='${k}';render()">${m.label}</button>`).join('') + `</div>`;
+
+  const best = pts.reduce((b, p) => (!b || p.v > b.v ? p : b), null);
+  const lastP = pts[pts.length - 1];
+  h += `<div class="card"><div class="muted small">${M.label} · ${esc(ex.name)}</div>`;
+  h += pts.length >= 2 ? `<div class="chartbox" id="chart">${chartSVG(pts, M.unit)}<div class="tip" id="tip"></div></div>`
+                       : `<div class="empty">Ab zwei Trainings siehst du hier eine Kurve.</div>`;
+  h += `</div><div class="stats" style="grid-template-columns:1fr 1fr">
+    <div class="stat"><div class="v">${fmt(lastP.v)} <span class="small muted">${M.unit}</span></div><div class="l">zuletzt (${fmtDate(lastP.date)})</div></div>
+    <div class="stat"><div class="v">${fmt(best.v)} <span class="small muted">${M.unit}</span></div><div class="l">Bestwert (${fmtDate(best.date)})</div></div></div>`;
+  const curSet = settingsText(lastP.e.settings);
+  if (curSet) h += `<div class="card"><div class="muted small">Aktuelle Geräteeinstellung</div><b>${esc(curSet)}</b></div>`;
+  h += `<h2>Alle Einheiten</h2><div class="card"><table class="list"><tr><th>Datum</th><th>Sätze</th><th>${M.label}</th></tr>` +
+    [...pts].reverse().map(p => `<tr><td>${fmtDate(p.date)}</td><td>${esc(setsText(p.e.sets))}${settingsText(p.e.settings) ? `<br><span class="muted small">${esc(settingsText(p.e.settings))}</span>` : ''}</td><td>${fmt(p.v)}</td></tr>`).join('') +
+    `</table></div>`;
+  $main.innerHTML = h;
+  if (pts.length >= 2) wireChart(pts, M.unit);
+}
+
+function niceTicks(min, max, n = 4) {
+  if (min === max) { min -= 1; max += 1; }
+  const raw = (max - min) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => s >= raw);
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, t = [];
+  for (let v = lo; v <= hi + step / 2; v += step) t.push(Math.round(v * 1000) / 1000);
+  return t;
+}
+const CH = { W: 340, H: 200, L: 40, R: 14, T: 16, B: 28 };
+function chartGeom(pts) {
+  const vals = pts.map(p => p.v), ticks = niceTicks(Math.min(...vals), Math.max(...vals));
+  const t0 = parseISO(pts[0].date).getTime(), t1 = parseISO(pts[pts.length - 1].date).getTime();
+  const x = d => CH.L + (t1 === t0 ? 0.5 : (parseISO(d).getTime() - t0) / (t1 - t0)) * (CH.W - CH.L - CH.R);
+  const y = v => CH.T + (1 - (v - ticks[0]) / (ticks[ticks.length - 1] - ticks[0])) * (CH.H - CH.T - CH.B);
+  return { ticks, x, y };
+}
+function chartSVG(pts, unit) {
+  const { ticks, x, y } = chartGeom(pts);
+  let s = `<svg viewBox="0 0 ${CH.W} ${CH.H}" role="img" aria-label="Verlaufskurve">`;
+  ticks.forEach(t => s += `<line x1="${CH.L}" x2="${CH.W - CH.R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/>
+    <text x="${CH.L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmt(t)}</text>`);
+  s += `<text x="${CH.L}" y="${CH.H - 8}" font-size="11" fill="var(--muted)">${fmtDate(pts[0].date)}</text>
+    <text x="${CH.W - CH.R}" y="${CH.H - 8}" text-anchor="end" font-size="11" fill="var(--muted)">${fmtDate(pts[pts.length - 1].date)}</text>`;
+  s += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + x(p.date).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach(p => s += `<circle cx="${x(p.date)}" cy="${y(p.v)}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`);
+  const l = pts[pts.length - 1];
+  s += `<line id="cross" x1="0" x2="0" y1="${CH.T}" y2="${CH.H - CH.B}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle id="hl" r="6.5" fill="none" stroke="var(--text)" stroke-width="2" visibility="hidden"/>
+    <rect id="hit" x="0" y="0" width="${CH.W}" height="${CH.H}" fill="transparent"/></svg>`;
+  return s;
+}
+function wireChart(pts, unit) {
+  const box = document.getElementById('chart'), svg = box.querySelector('svg'), tip = document.getElementById('tip');
+  const { x, y } = chartGeom(pts), cross = svg.querySelector('#cross'), hl = svg.querySelector('#hl');
+  const show = ev => {
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * CH.W;
+    let i = 0; pts.forEach((p, k) => { if (Math.abs(x(p.date) - sx) < Math.abs(x(pts[i].date) - sx)) i = k; });
+    const p = pts[i], px = x(p.date), py = y(p.v);
+    cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
+    hl.setAttribute('cx', px); hl.setAttribute('cy', py); hl.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<b>${fmt(p.v)} ${unit}</b> · ${fmtDate(p.date)}`;
+    tip.style.display = 'block';
+    tip.style.left = Math.min(Math.max(px / CH.W * r.width, 60), r.width - 60) + 'px';
+    tip.style.top = (py / CH.H * r.height - 6) + 'px';
+  };
+  svg.addEventListener('pointerdown', show); svg.addEventListener('pointermove', show);
+  svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); hl.setAttribute('visibility', 'hidden'); });
+}
+
+/* ============ Übungen ============ */
+function renderExercises() {
+  head('Übungen', 'Trainingstage, Übungen und Geräteeinstellungen');
+  let h = '';
+  db.plans.forEach(p => {
+    const list = activeEx(p.id);
+    h += `<h2>${esc(p.name)}</h2><div class="card">
+      <label class="f" style="margin-top:0">Name des Trainingstags</label>
+      <input value="${esc(p.name)}" onchange="renamePlan('${p.id}',this.value)">`;
+    list.forEach((e, i) => {
+      if (ui.editEx === e.id) { h += exForm(e); return; }
+      h += `<div class="exrow"><div class="name"><b>${esc(e.name)}</b>
+        <div class="chips">${e.fields.map(f => `<span class="chip">${esc(f)}</span>`).join('') || '<span class="muted small">keine Geräteeinstellungen</span>'}</div></div>
+        <button class="ib" onclick="moveEx('${e.id}',-1)" ${i === 0 ? 'disabled style="opacity:.3"' : ''} aria-label="nach oben">↑</button>
+        <button class="ib" onclick="moveEx('${e.id}',1)" ${i === list.length - 1 ? 'disabled style="opacity:.3"' : ''} aria-label="nach unten">↓</button>
+        <button class="ib" onclick="ui.editEx='${e.id}';ui.addPlan=null;render()" aria-label="bearbeiten">✎</button></div>`;
+    });
+    h += ui.addPlan === p.id ? exForm(null, p.id)
+      : `<button class="btn ghost" onclick="ui.addPlan='${p.id}';ui.editEx=null;render()">+ Übung hinzufügen</button>`;
+    h += `</div>`;
+  });
+  const arch = db.exercises.filter(e => e.archived);
+  if (arch.length) {
+    h += `<h2>Archiv</h2><div class="card"><p class="muted small" style="margin-top:0">Ausgetauschte Übungen. Ihr Verlauf bleibt erhalten.</p>` +
+      arch.map(e => `<div class="exrow"><div class="name">${esc(e.name)} <span class="muted small">(${esc(planName(e.plan))})</span></div>
+        <button class="btn sm" onclick="restoreEx('${e.id}')">Reaktivieren</button></div>`).join('') + `</div>`;
+  }
+  h += `<h2>Datensicherung</h2><div class="card">
+    <p class="small" style="margin-top:0">Die Daten liegen nur auf diesem iPhone. Sichere sie regelmäßig, z. B. in iCloud Drive über „In Dateien sichern“.</p>
+    <p class="muted small">Letztes Backup: ${db.lastBackup ? new Date(db.lastBackup).toLocaleDateString('de-DE') : 'noch keins'}</p>
+    <button class="btn primary block" onclick="exportData()">Backup erstellen</button>
+    <button class="btn block" style="margin-top:8px" onclick="document.getElementById('importFile').click()">Backup wiederherstellen</button></div>
+    <p class="muted small" style="text-align:center">${db.exercises.length} Übungen · ${db.workouts.length} Trainings gespeichert</p>`;
+  $main.innerHTML = h;
+}
+function exForm(e, plan) {
+  return `<div class="card" style="background:var(--surface2);margin-top:10px">
+    <label class="f" style="margin-top:0">Name der Übung</label>
+    <input id="fName" value="${esc(e ? e.name : '')}" placeholder="z. B. Beinpresse" style="background:var(--surface)">
+    <label class="f">Trainingstag</label>
+    <select id="fPlan" style="background:var(--surface)">${db.plans.map(p => `<option value="${p.id}" ${(e ? e.plan : plan) === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+    <label class="f">Geräteeinstellungen (mit Komma getrennt)</label>
+    <input id="fFields" value="${esc(e ? e.fields.join(', ') : '')}" placeholder="z. B. Sitzhöhe, Lehne, Polster" style="background:var(--surface)">
+    <div class="row wrap" style="margin-top:12px">
+      <button class="btn primary" onclick="saveEx(${e ? `'${e.id}'` : 'null'})">Speichern</button>
+      <button class="btn" onclick="ui.editEx=null;ui.addPlan=null;render()">Abbrechen</button>
+      ${e ? `<button class="btn danger" onclick="archiveEx('${e.id}')">Archivieren</button>` : ''}
+    </div></div>`;
+}
+function saveEx(id) {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { alert('Bitte einen Namen eingeben.'); return; }
+  const plan = document.getElementById('fPlan').value;
+  const fields = [...new Set(document.getElementById('fFields').value.split(',').map(s => s.trim()).filter(Boolean))];
+  if (id) { const e = exById(id); if (e.plan !== plan) e.order = nextOrder(plan); Object.assign(e, { name, plan, fields }); }
+  else db.exercises.push({ id: uid(), name, plan, fields, archived: false, order: nextOrder(plan) });
+  ui.editEx = null; ui.addPlan = null; save(); render();
+}
+const nextOrder = plan => Math.max(0, ...db.exercises.filter(e => e.plan === plan).map(e => e.order)) + 1;
+function moveEx(id, d) {
+  const e = exById(id), list = activeEx(e.plan), i = list.indexOf(e), o = list[i + d];
+  if (!o) return; [e.order, o.order] = [o.order, e.order]; save(); render();
+}
+function archiveEx(id) { if (!confirm('Übung archivieren? Sie verschwindet aus dem Trainingsplan, der Verlauf bleibt.')) return;
+  const e = exById(id); e.archived = true; ui.editEx = null; save(); render(); }
+function restoreEx(id) { const e = exById(id); e.archived = false; e.order = nextOrder(e.plan); save(); render(); }
+function renamePlan(id, v) { const p = db.plans.find(p => p.id === id); p.name = v.trim() || p.name; save(); }
+
+async function exportData() {
+  const json = JSON.stringify(db, null, 1), name = 'training-backup-' + todayISO() + '.json';
+  const file = new File([json], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: name });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    db.lastBackup = Date.now(); save(); render();
+  } catch (err) { if (err.name !== 'AbortError') alert('Backup fehlgeschlagen: ' + err.message); }
+}
+document.getElementById('importFile').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.exercises) || !Array.isArray(d.workouts) || !Array.isArray(d.plans)) throw new Error('Keine gültige Backup-Datei.');
+    if (!confirm(`Backup mit ${d.exercises.length} Übungen und ${d.workouts.length} Trainings laden? Die aktuellen Daten werden ersetzt.`)) return;
+    db = d; save(); ui.tab = 'train'; render(); alert('Backup wiederhergestellt.');
+  } catch (err) { alert('Import fehlgeschlagen: ' + err.message); }
+});
+
+/* ============ Start ============ */
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+</script>
+</body>
+</html>
